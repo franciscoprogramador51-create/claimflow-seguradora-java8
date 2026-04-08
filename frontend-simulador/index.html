@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClaimFlow Pro - Simulador de Seguros</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #eef2f3; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .card { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); width: 100%; max-width: 480px; }
+        .step { display: none; }
+        .step.active { display: block; animation: fadeIn 0.5s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        h2 { color: #2c3e50; border-left: 5px solid #3498db; padding-left: 15px; margin-bottom: 20px; }
+        .badge { background: #3498db; color: white; padding: 4px 8px; border-radius: 4px; font-size: 0.7rem; vertical-align: middle; margin-left: 10px; }
+        label { display: block; margin-top: 15px; color: #7f8c8d; font-weight: bold; font-size: 0.9rem; }
+        input, select { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; font-size: 1rem; }
+        button { background: #3498db; color: white; border: none; padding: 14px; border-radius: 6px; cursor: pointer; width: 100%; margin-top: 20px; font-weight: bold; font-size: 1rem; transition: background 0.3s; }
+        button:hover { background: #2980b9; }
+        .btn-back { background: #bdc3c7; margin-top: 10px; }
+        .btn-back:hover { background: #95a5a6; }
+        .log-container { background: #2c3e50; color: #ecf0f1; padding: 15px; border-radius: 8px; font-family: 'Courier New', Courier, monospace; font-size: 0.85rem; margin-top: 20px; border-left: 4px solid #27ae60; line-height: 1.6; }
+        .highlight { color: #f1c40f; }
+        .success { color: #27ae60; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <!-- PASSO 1: Seleção (Web Flow) -->
+    <div id="step1" class="step active">
+        <h2>Passo 1: Abertura <span class="badge">Web Flow</span></h2>
+        <label>Tipo de Seguro (Padrão Factory):</label>
+        <select id="tipoSinistro">
+            <option value="AUTO">Automóvel (Strategy 10%)</option>
+            <option value="VIDA">Vida (Strategy 5%)</option>
+        </select>
+        <label>Valor do Prejuízo Estimado (R$):</label>
+        <input type="number" id="valorPrejuizo" value="1000.00" step="0.01">
+        <button onclick="irPara(2)">Próximo (Transition)</button>
+    </div>
+
+    <!-- PASSO 2: Documentação -->
+    <div id="step2" class="step">
+        <h2>Passo 2: Evidências <span class="badge">Web Flow</span></h2>
+        <p style="color: #7f8c8d;">Anexe a documentação ou fotos do sinistro para persistência no banco de dados.</p>
+        <label>Anexar Arquivo:</label>
+        <input type="file" id="arquivoEvidencia">
+        <button onclick="irPara(3)">Finalizar e Processar</button>
+        <button onclick="irPara(1)" class="btn-back">Voltar</button>
+    </div>
+
+    <!-- PASSO 3: Resultado Dinâmico -->
+    <div id="step3" class="step">
+        <h2>Processamento Concluído ✅</h2>
+        <div id="consoleLog" class="log-container">
+            <!-- Logs dinâmicos via JavaScript -->
+        </div>
+        <button onclick="location.reload()" style="background: #27ae60;">Nova Simulação</button>
+        <p style="font-size: 0.75rem; color: #bdc3c7; text-align: center; margin-top: 15px;">Lógica processada simulando Backend Java 8 & Spring</p>
+    </div>
+</div>
+
+<script>
+    function irPara(passo) {
+        // Esconde todos os passos e mostra o atual
+        document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+        document.getElementById('step' + passo).classList.add('active');
+        
+        if(passo === 3) {
+            const tipo = document.getElementById('tipoSinistro').value;
+            const valor = parseFloat(document.getElementById('valorPrejuizo').value) || 0;
+            const descPerc = tipo === 'AUTO' ? 0.10 : 0.05;
+            const valorFranquia = valor * descPerc;
+            const dataProcessamento = new Date().toLocaleString('pt-BR');
+            const protocolo = "PRT-" + Math.floor(Math.random() * 900000 + 100000);
+            
+            // Variáveis para simular o Backend Java
+            const classeJava = tipo === 'AUTO' ? 'SinistroAuto.java' : 'SinistroVida.java';
+            const strategyNome = tipo === 'AUTO' ? 'DescontoAutoStrategy' : 'DescontoVidaStrategy';
+
+            // Monta o Console de Log Dinâmico
+            document.getElementById('consoleLog').innerHTML = `
+                <span class="highlight">[${dataProcessamento}]</span><br>
+                > <span style="color: #3498db;">Spring Context:</span> Injetando ${strategyNome}...<br>
+                > <span style="color: #3498db;">Factory:</span> Criando instância de ${classeJava}<br>
+                > <span style="color: #3498db;">Java 8 Rules:</span> Calculando ${descPerc * 100}% sobre R$ ${valor.toFixed(2)}<br>
+                > <span class="success">Resultado:</span> Franquia de R$ ${valorFranquia.toFixed(2)}<br>
+                > <span style="color: #e67e22;">Hibernate:</span> Protocolo ${protocolo} persistido com sucesso.
+            `;
+        }
+    }
+</script>
+
+</body>
+</html>
